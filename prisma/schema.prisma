@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+	provider = "postgresql"
+}
+
+model User {
+	USR_ID        String   @id @default(uuid())
+	USR_NAME      String
+	USR_EMAIL     String   @unique
+	USR_PASSWORD  String
+	USR_CREATED_AT DateTime @default(now())
+	USR_UPDATED_AT DateTime @updatedAt
+
+	tasks Task[]
+
+	@@map("TB_USER")
+}
+
+model Task {
+	TSK_ID          String   @id @default(uuid())
+	TSK_USER_ID     String
+	TSK_TITLE       String
+	TSK_DESCRIPTION String?
+	TSK_COMPLETED   Boolean  @default(false)
+	TSK_CREATED_AT  DateTime @default(now())
+	TSK_UPDATED_AT  DateTime @updatedAt
+
+	user User @relation(fields: [TSK_USER_ID], references: [USR_ID], onDelete: Cascade)
+
+	@@map("TB_TASK")
+}
